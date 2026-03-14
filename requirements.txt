@@ -1,0 +1,18 @@
+# PP-OCR在线打印系统 - Python依赖
+
+# Flask Web框架（Python 3.6兼容版本）
+Flask>=1.1.0,<2.0.0
+
+# PaddlePaddle
+# 注意：Python 3.6需要较旧的PaddlePaddle 2.x版本
+# 如果需要GPU支持，请安装对应的GPU版本
+paddlepaddle>=2.4.0,<3.0.0
+
+# PaddleOCR
+paddleocr>=2.6.0,<3.0.0
+
+# 图像处理
+Pillow>=7.0.0
+
+# 可选：环境变量管理
+# python-dotenv>=0.19.0

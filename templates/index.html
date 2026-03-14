@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PP-OCR在线打印系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="logo">🔍</span>
+                <h1>PP-OCR在线打印系统</h1>
+            </div>
+            <div class="nav-status" id="systemStatus">
+                <span class="status-dot"></span>
+                <span class="status-text">检测中...</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <div class="content-wrapper">
+            <!-- 左侧：上传和预览 -->
+            <section class="upload-section">
+                <div class="section-card">
+                    <h2><span class="icon">📤</span> 上传图片</h2>
+
+                    <!-- 拖拽上传区域 -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <p class="upload-text">拖拽图片到这里，或点击选择文件</p>
+                            <p class="upload-hint">支持 PNG, JPG, JPEG, BMP, GIF, TIFF, WebP</p>
+                            <input type="file" id="fileInput" accept="image/*" hidden>
+                            <button class="btn btn-primary" id="selectFileBtn">选择文件</button>
+                        </div>
+                    </div>
+
+                    <!-- 图片预览 -->
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <div class="preview-header">
+                            <h3>图片预览</h3>
+                            <button class="btn btn-small btn-danger" id="removeImageBtn">移除</button>
+                        </div>
+                        <div class="preview-image-wrapper">
+                            <img id="previewImage" src="" alt="预览图片">
+                        </div>
+                        <div class="preview-info" id="previewInfo"></div>
+                    </div>
+
+                    <!-- 识别按钮 -->
+                    <div class="action-bar" id="actionBar" style="display: none;">
+                        <button class="btn btn-primary btn-large" id="recognizeBtn" disabled>
+                            <span class="btn-icon">🔤</span>
+                            开始识别
+                        </button>
+                        <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+                            <div class="spinner"></div>
+                            <span>正在识别中...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 可视化结果 -->
+                <div class="section-card" id="visualizationCard" style="display: none;">
+                    <h2><span class="icon">🖼️</span> 识别标注</h2>
+                    <div class="visualization-wrapper">
+                        <img id="visualizationImg" src="" alt="识别可视化">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧：识别结果 -->
+            <section class="result-section">
+                <div class="section-card">
+                    <h2><span class="icon">📝</span> 识别结果</h2>
+
+                    <!-- 结果统计 -->
+                    <div class="result-stats" id="resultStats" style="display: none;">
+                        <div class="stat-item">
+                            <span class="stat-value" id="textCount">0</span>
+                            <span class="stat-label">文本块</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="charCount">0</span>
+                            <span class="stat-label">总字数</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="avgConfidence">0%</span>
+                            <span class="stat-label">平均置信度</span>
+                        </div>
+                    </div>
+
+                    <!-- 全文文本 -->
+                    <div class="text-output-container">
+                        <div class="output-header">
+                            <h3>全文识别</h3>
+                            <div class="output-actions">
+                                <button class="btn btn-small" id="copyTextBtn" disabled>
+                                    📋 复制
+                                </button>
+                                <button class="btn btn-small" id="downloadTxtBtn" disabled>
+                                    💾 下载TXT
+                                </button>
+                                <button class="btn btn-small btn-primary" id="printBtn" disabled>
+                                    🖨️ 打印
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-output" id="textOutput">
+                            <p class="placeholder-text">请先上传图片并进行识别</p>
+                        </div>
+                    </div>
+
+                    <!-- 详细结果 -->
+                    <div class="details-container" id="detailsContainer" style="display: none;">
+                        <h3>详细识别信息</h3>
+                        <div class="details-table-wrapper">
+                            <table class="details-table">
+                                <thead>
+                                    <tr>
+                                        <th>文本内容</th>
+                                        <th>置信度</th>
+                                        <th>位置</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下载选项 -->
+                <div class="section-card" id="downloadCard" style="display: none;">
+                    <h2><span class="icon">📦</span> 下载选项</h2>
+                    <div class="download-options">
+                        <a class="download-link" id="downloadJsonLink" href="#" target="_blank">
+                            <span class="download-icon">📄</span>
+                            <span>下载JSON (包含位置信息)</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 底部信息 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>PP-OCR在线打印系统 v1.0 | 基于 PaddlePaddle PP-OCRv5</p>
+            <p class="footer-note">系统运行于本地，图片不会上传到云端，请放心使用</p>
+        </div>
+    </footer>
+
+    <!-- 提示消息 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner-large"></div>
+            <p id="loadingText">处理中...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
